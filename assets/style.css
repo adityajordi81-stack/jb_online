@@ -125,7 +125,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .empty-icon { color: var(--lime); font-size: 24px; }
 .empty-state h3 { margin: 13px 0 6px; font: 600 17px var(--font-display); }
 .empty-state p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
-.steps-section { padding: 91px 0 94px; }
+.steps-section {
+    position: relative;
+    isolation: isolate;
+    padding: 91px 0 94px;
+    background:
+        linear-gradient(rgba(12, 16, 23, .82), rgba(12, 16, 23, .92)),
+        url("catalog-background.jpg") center 58% / cover no-repeat;
+    border-bottom: 1px solid #22231f;
+}
 .steps-inner { display: grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items: start; }
 .steps-inner h2 { margin-top: 17px; font-size: 44px; }
 .steps-list { border-top: 1px solid var(--line); }
