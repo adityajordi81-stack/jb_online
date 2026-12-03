@@ -39,6 +39,7 @@ require __DIR__ . '/views/header.php';
 
 <main>
     <section class="hero container">
+        <img class="hero-banner-image" src="assets/hero-gaming.png" alt="" aria-hidden="true">
         <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span> MARKETPLACE AKUN GAME</div>
             <h1>Level up.<br>Mulai dari <span>akun yang tepat.</span></h1>
@@ -49,11 +50,11 @@ require __DIR__ . '/views/header.php';
         <div class="hero-art" aria-hidden="true">
             <div class="orbit orbit-one"></div>
             <div class="orbit orbit-two"></div>
-            <div class="hero-card hero-card-back"><span>PLAYER<br>ONE</span><i>✦</i></div>
+            <div class="hero-card hero-card-back"><span>PLAYER<br>ONE</span></div>
             <div class="hero-card hero-card-front"><div class="card-topline"><span>GV / 001</span><span class="card-status">● LISTED</span></div><div class="card-emblem">G</div><div class="card-caption"><span>YOUR NEXT<br>ADVENTURE</span><b>GAME<br>VAULT</b></div></div>
             <span class="floating-tag tag-top">PILIHAN GAMER <b>✳</b></span>
             <span class="floating-tag tag-bottom">TEMUKAN AKUNMU <b>↗</b></span>
-            <div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">✦</div>
+            <div class="hero-spark spark-one">✳</div>
         </div>
         <div class="hero-index"><span>01</span> / 03 <i></i> SCROLL TO EXPLORE</div>
     </section>
@@ -89,7 +90,20 @@ require __DIR__ . '/views/header.php';
                             <div class="listing-content">
                                 <h3><?= e($listing['title']) ?></h3>
                                 <p><?= nl2br(e($listing['description'])) ?></p>
-                                <div class="listing-bottom"><div><span class="price-label">HARGA</span><strong><?= e(money((int) $listing['price'])) ?></strong></div><a class="button button-buy" href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener noreferrer">Hubungi penjual <span aria-hidden="true">↗</span></a></div>
+                                <div class="listing-bottom">
+                                    <div><span class="price-label">HARGA</span><strong><?= e(money((int) $listing['price'])) ?></strong></div>
+                                    <div class="listing-actions">
+                                        <button class="button button-detail" type="button"
+                                            data-listing-detail
+                                            data-image="<?= e('uploads/' . $listing['image']) ?>"
+                                            data-title="<?= e($listing['title']) ?>"
+                                            data-game="<?= e($listing['game']) ?>"
+                                            data-description="<?= e($listing['description']) ?>"
+                                            data-price="<?= e(money((int) $listing['price'])) ?>"
+                                            data-whatsapp="<?= e($whatsappUrl) ?>">Lihat detail</button>
+                                        <a class="button button-buy" href="<?= e($whatsappUrl) ?>" target="_blank" rel="noopener noreferrer">Hubungi <span aria-hidden="true">↗</span></a>
+                                    </div>
+                                </div>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -111,4 +125,19 @@ require __DIR__ . '/views/header.php';
         </div>
     </section>
 </main>
+<dialog class="listing-modal" id="listing-modal" aria-labelledby="listing-modal-title">
+    <div class="listing-modal-inner">
+        <button class="listing-modal-close" type="button" data-modal-close aria-label="Tutup detail">×</button>
+        <img class="listing-modal-image" id="listing-modal-image" src="" alt="">
+        <div class="listing-modal-content">
+            <span class="listing-modal-game" id="listing-modal-game"></span>
+            <h2 id="listing-modal-title"></h2>
+            <div class="listing-modal-description" id="listing-modal-description"></div>
+            <div class="listing-modal-bottom">
+                <div><span class="price-label">HARGA</span><strong id="listing-modal-price"></strong></div>
+                <a class="button button-primary" id="listing-modal-whatsapp" href="#" target="_blank" rel="noopener noreferrer">Hubungi penjual <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+    </div>
+</dialog>
 <?php require __DIR__ . '/views/footer.php'; ?>
