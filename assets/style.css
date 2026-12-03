@@ -69,7 +69,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .hero-index { position: absolute; bottom: 29px; left: 0; color: #77796e; font: 600 9px var(--font-display); letter-spacing: 1.5px; }
 .hero-index span { color: var(--lime); }
 .hero-index i { display: inline-block; width: 32px; height: 1px; background: #515247; vertical-align: middle; margin: 0 11px; }
-.catalog-section { padding: 82px 0 94px; background: #151612; border-top: 1px solid #22231f; border-bottom: 1px solid #22231f; }
+.catalog-section {
+    position: relative;
+    isolation: isolate;
+    padding: 82px 0 94px;
+    background:
+        linear-gradient(rgba(12, 16, 23, .86), rgba(12, 16, 23, .92)),
+        url("catalog-background.jpg") center 42% / cover no-repeat;
+    border-top: 1px solid #22231f;
+    border-bottom: 1px solid #22231f;
+}
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 30px; }
 .section-heading h2, .steps-inner h2 { margin: 11px 0 0; font: 600 39px/1.14 var(--font-display); letter-spacing: -1.7px; }
 .section-heading h2 span, .admin-heading h1 span, .login-panel h1 span { color: var(--lime); }
