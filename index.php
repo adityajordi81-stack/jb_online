@@ -19,6 +19,9 @@ try {
         );
     }
     $listings = $statement->fetchAll();
+    $soldListings = db()->query(
+        'SELECT id, game, title, price, image, sold_at FROM sold_accounts ORDER BY sold_at DESC LIMIT 6'
+    )->fetchAll();
 } catch (PDOException $exception) {
     redirect('setup.php');
 }
@@ -31,6 +34,7 @@ require __DIR__ . '/views/header.php';
         <a class="brand" href="index.php" aria-label="<?= e(STORE_NAME) ?> beranda"><span class="brand-mark">W</span> Wong Los <span>Store</span></a>
         <div class="nav-links">
             <a href="#katalog">Katalog</a>
+            <a href="#akun-terjual">Akun terjual</a>
             <a href="#cara-beli">Cara beli</a>
         </div>
         <a class="button button-outline button-small" href="admin.php">Admin <span aria-hidden="true">↗</span></a>
@@ -110,6 +114,34 @@ require __DIR__ . '/views/header.php';
                 </div>
             <?php else: ?>
                 <div class="empty-state"><span class="empty-icon">✳</span><h3><?= $search !== '' ? 'Belum ada akun yang cocok.' : 'Katalognya masih kosong.' ?></h3><p><?= $search !== '' ? 'Coba kata kunci lain, ya.' : 'Akun pertama segera hadir. Admin bisa mulai menambahkan listing dari dashboard.' ?></p></div>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <section class="sold-section" id="akun-terjual">
+        <div class="container">
+            <div class="section-heading">
+                <div><div class="eyebrow">RIWAYAT PENJUALAN</div><h2>Akun terjual<span>.</span></h2></div>
+                <p><?= count($soldListings) ?> transaksi terbaru tercatat.</p>
+            </div>
+            <?php if ($soldListings): ?>
+                <div class="sold-grid">
+                    <?php foreach ($soldListings as $listing): ?>
+                        <article class="sold-card">
+                            <div class="sold-image-wrap">
+                                <img src="<?= e('uploads/' . $listing['image']) ?>" alt="<?= e('Gambar ' . $listing['title']) ?>" loading="lazy">
+                                <span class="sold-badge">TERJUAL</span>
+                            </div>
+                            <div class="sold-content">
+                                <span><?= e($listing['game']) ?></span>
+                                <h3><?= e($listing['title']) ?></h3>
+                                <strong><?= e(money((int) $listing['price'])) ?></strong>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="empty-state"><span class="empty-icon">✓</span><h3>Belum ada akun terjual.</h3><p>Daftar akun yang sudah berhasil terjual akan tampil di sini.</p></div>
             <?php endif; ?>
         </div>
     </section>

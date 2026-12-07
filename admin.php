@@ -78,6 +78,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         redirect('admin.php');
+    } elseif (isAdmin() && $action === 'mark_sold') {
+        $id = filter_var($_POST['listing_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($id) {
+            $statement = $pdo->prepare('SELECT id, game, title, price, description, whatsapp, image FROM listings WHERE id = ?');
+            $statement->execute([$id]);
+            $listing = $statement->fetch();
+            if ($listing) {
+                $pdo->beginTransaction();
+                try {
+                    $sold = $pdo->prepare(
+                        'INSERT INTO sold_accounts (listing_id, game, title, price, description, whatsapp, image)
+                         VALUES (?, ?, ?, ?, ?, ?, ?)'
+                    );
+                    $sold->execute([
+                        (int) $listing['id'],
+                        $listing['game'],
+                        $listing['title'],
+                        (int) $listing['price'],
+                        $listing['description'],
+                        $listing['whatsapp'],
+                        $listing['image'],
+                    ]);
+                    $delete = $pdo->prepare('DELETE FROM listings WHERE id = ?');
+                    $delete->execute([$id]);
+                    $pdo->commit();
+                    setFlash('Akun berhasil dipindahkan ke daftar terjual.');
+                } catch (PDOException $exception) {
+                    $pdo->rollBack();
+                    throw $exception;
+                }
+            }
+        }
+        redirect('admin.php');
+    } elseif (isAdmin() && $action === 'restore_listing') {
+        $id = filter_var($_POST['listing_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($id) {
+            $statement = $pdo->prepare('SELECT game, title, price, description, whatsapp, image FROM sold_accounts WHERE id = ?');
+            $statement->execute([$id]);
+            $listing = $statement->fetch();
+            if ($listing) {
+                $pdo->beginTransaction();
+                try {
+                    $restore = $pdo->prepare(
+                        'INSERT INTO listings (game, title, price, description, whatsapp, image)
+                         VALUES (?, ?, ?, ?, ?, ?)'
+                    );
+                    $restore->execute([
+                        $listing['game'],
+                        $listing['title'],
+                        (int) $listing['price'],
+                        $listing['description'],
+                        $listing['whatsapp'],
+                        $listing['image'],
+                    ]);
+                    $delete = $pdo->prepare('DELETE FROM sold_accounts WHERE id = ?');
+                    $delete->execute([$id]);
+                    $pdo->commit();
+                    setFlash('Akun dikembalikan ke katalog aktif.');
+                } catch (PDOException $exception) {
+                    $pdo->rollBack();
+                    throw $exception;
+                }
+            }
+        }
+        redirect('admin.php');
+    } elseif (isAdmin() && $action === 'delete_sold') {
+        $id = filter_var($_POST['listing_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($id) {
+            $statement = $pdo->prepare('SELECT image FROM sold_accounts WHERE id = ?');
+            $statement->execute([$id]);
+            $listing = $statement->fetch();
+            if ($listing) {
+                $delete = $pdo->prepare('DELETE FROM sold_accounts WHERE id = ?');
+                $delete->execute([$id]);
+                removeImage($listing['image']);
+                setFlash('Riwayat akun terjual berhasil dihapus.');
+            }
+        }
+        redirect('admin.php');
     }
 }
 
@@ -116,6 +195,7 @@ require __DIR__ . '/views/header.php';
     <?php else: ?>
         <?php
         $listings = $pdo->query('SELECT id, game, title, price, image, created_at FROM listings ORDER BY created_at DESC')->fetchAll();
+        $soldListings = $pdo->query('SELECT id, game, title, price, image, sold_at FROM sold_accounts ORDER BY sold_at DESC')->fetchAll();
         ?>
         <div class="admin-heading"><div><div class="eyebrow">DASHBOARD ADMIN</div><h1>Kelola listing<span>.</span></h1><p>Halo, <?= e((string) $_SESSION['admin_username']) ?>. Atur akun yang tampil di toko kamu.</p></div><div class="admin-count"><strong><?= count($listings) ?></strong><span>LISTING AKTIF</span></div></div>
         <?php if ($flash): ?><div class="notice notice-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div><?php endif; ?>
@@ -142,12 +222,20 @@ require __DIR__ . '/views/header.php';
                             <article class="admin-listing">
                                 <img src="<?= e('uploads/' . $listing['image']) ?>" alt="" loading="lazy">
                                 <div class="admin-listing-info"><span><?= e($listing['game']) ?></span><h3><?= e($listing['title']) ?></h3><strong><?= e(money((int) $listing['price'])) ?></strong></div>
-                                <form method="post" onsubmit="return confirm('Hapus listing ini?')">
-                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
-                                    <input type="hidden" name="action" value="delete_listing">
-                                    <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>">
-                                    <button class="delete-button" type="submit" aria-label="<?= e('Hapus ' . $listing['title']) ?>" title="Hapus listing">×</button>
-                                </form>
+                                <div class="admin-listing-actions">
+                                    <form method="post" onsubmit="return confirm('Tandai akun ini sebagai terjual?')">
+                                        <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                        <input type="hidden" name="action" value="mark_sold">
+                                        <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>">
+                                        <button class="sold-button" type="submit" title="Tandai terjual">Terjual</button>
+                                    </form>
+                                    <form method="post" onsubmit="return confirm('Hapus listing ini?')">
+                                        <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                        <input type="hidden" name="action" value="delete_listing">
+                                        <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>">
+                                        <button class="delete-button" type="submit" aria-label="<?= e('Hapus ' . $listing['title']) ?>" title="Hapus listing">×</button>
+                                    </form>
+                                </div>
                             </article>
                         <?php endforeach; ?>
                     </div>
@@ -156,6 +244,35 @@ require __DIR__ . '/views/header.php';
                 <?php endif; ?>
             </section>
         </div>
+        <section class="admin-sold-panel">
+            <div class="panel-heading"><div><span class="eyebrow">RIWAYAT PENJUALAN</span><h2>Akun terjual <strong><?= count($soldListings) ?></strong></h2></div></div>
+            <?php if ($soldListings): ?>
+                <div class="sold-admin-list">
+                    <?php foreach ($soldListings as $listing): ?>
+                        <article class="admin-listing sold-admin-item">
+                            <img src="<?= e('uploads/' . $listing['image']) ?>" alt="" loading="lazy">
+                            <div class="admin-listing-info"><span><?= e($listing['game']) ?> · TERJUAL</span><h3><?= e($listing['title']) ?></h3><strong><?= e(money((int) $listing['price'])) ?></strong></div>
+                            <div class="admin-listing-actions">
+                                <form method="post" onsubmit="return confirm('Kembalikan akun ini ke katalog aktif?')">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                    <input type="hidden" name="action" value="restore_listing">
+                                    <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>">
+                                    <button class="restore-button" type="submit" title="Kembalikan ke katalog">Pulihkan</button>
+                                </form>
+                                <form method="post" onsubmit="return confirm('Hapus riwayat akun terjual ini?')">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                                    <input type="hidden" name="action" value="delete_sold">
+                                    <input type="hidden" name="listing_id" value="<?= (int) $listing['id'] ?>">
+                                    <button class="delete-button" type="submit" aria-label="<?= e('Hapus ' . $listing['title']) ?>" title="Hapus riwayat">×</button>
+                                </form>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="empty-state admin-empty"><span class="empty-icon">✓</span><h3>Belum ada akun terjual.</h3><p>Akun yang ditandai terjual akan muncul di sini.</p></div>
+            <?php endif; ?>
+        </section>
     <?php endif; ?>
 </main>
 <?php require __DIR__ . '/views/footer.php'; ?>

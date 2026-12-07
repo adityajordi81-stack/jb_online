@@ -34,10 +34,36 @@ try {
             description TEXT NOT NULL,
             whatsapp VARCHAR(20) NOT NULL,
             image VARCHAR(255) NOT NULL,
+            sold_at TIMESTAMP NULL DEFAULT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             INDEX (created_at)
         ) ENGINE=InnoDB'
     );
+    $soldColumn = $pdo->query("SHOW COLUMNS FROM listings LIKE 'sold_at'")->fetch();
+    if (!$soldColumn) {
+        $pdo->exec('ALTER TABLE listings ADD COLUMN sold_at TIMESTAMP NULL DEFAULT NULL AFTER image');
+    }
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS sold_accounts (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            listing_id INT UNSIGNED NULL,
+            game VARCHAR(80) NOT NULL,
+            title VARCHAR(120) NOT NULL,
+            price INT UNSIGNED NOT NULL,
+            description TEXT NOT NULL,
+            whatsapp VARCHAR(20) NOT NULL,
+            image VARCHAR(255) NOT NULL,
+            sold_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY (listing_id),
+            INDEX (sold_at)
+        ) ENGINE=InnoDB'
+    );
+    $pdo->exec(
+        'INSERT IGNORE INTO sold_accounts (listing_id, game, title, price, description, whatsapp, image, sold_at)
+         SELECT id, game, title, price, description, whatsapp, image, COALESCE(sold_at, CURRENT_TIMESTAMP)
+         FROM listings WHERE sold_at IS NOT NULL'
+    );
+    $pdo->exec('DELETE FROM listings WHERE sold_at IS NOT NULL');
     $adminExists = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn() > 0;
     $databaseReady = true;
 } catch (PDOException $exception) {
