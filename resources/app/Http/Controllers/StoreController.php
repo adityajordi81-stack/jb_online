@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../../../bootstrap/app.php';
+require __DIR__ . '/../../../../bootstrap/app.php';
 
 try {
     $search = trim((string) ($_GET['q'] ?? ''));
@@ -59,7 +59,7 @@ try {
 }
 
 $pageTitle = 'Akun game incaranmu ada di sini';
-require dirname(__DIR__, 3) . '/resources/views/header.php';
+require dirname(__DIR__, 4) . '/resources/views/header.php';
 ?>
 <header class="site-header">
     <nav class="nav container">
@@ -76,7 +76,7 @@ require dirname(__DIR__, 3) . '/resources/views/header.php';
 
 <main>
     <section class="hero container">
-        <img class="hero-banner-image" src="public/assets/hero-gaming.png" alt="" aria-hidden="true">
+        <img class="hero-banner-image" src="assets/hero-gaming.png" alt="" aria-hidden="true">
         <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span> MARKETPLACE AKUN GAME</div>
             <h1>Level up.<br>Mulai dari <span>akun yang tepat.</span></h1>
@@ -276,4 +276,4 @@ require dirname(__DIR__, 3) . '/resources/views/header.php';
         </div>
     </div>
 </dialog>
-<?php require dirname(__DIR__, 3) . '/resources/views/footer.php'; ?>
+<?php require dirname(__DIR__, 4) . '/resources/views/footer.php'; ?>

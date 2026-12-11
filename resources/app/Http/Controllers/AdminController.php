@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../../../bootstrap/app.php';
+require __DIR__ . '/../../../../bootstrap/app.php';
 
 try {
     $pdo = db();
@@ -208,7 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $flash = takeFlash();
 $pageTitle = 'Dashboard admin';
-require dirname(__DIR__, 3) . '/resources/views/header.php';
+require dirname(__DIR__, 4) . '/resources/views/header.php';
 ?>
 <header class="site-header">
     <nav class="nav container">
@@ -219,25 +219,41 @@ require dirname(__DIR__, 3) . '/resources/views/header.php';
 </header>
 <main class="admin-page container">
     <?php if (!isAdmin()): ?>
-        <section class="login-panel">
-            <div class="eyebrow">AREA ADMIN</div>
-            <h1>Selamat datang<br>kembali<span>.</span></h1>
-            <p>Masuk untuk mengelola listing akun game di <?= e(STORE_NAME) ?>.</p>
-            <?php if ($flash): ?><div class="notice notice-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div><?php endif; ?>
-            <?php if ($loginError): ?><div class="notice notice-error"><?= e($loginError) ?></div><?php endif; ?>
-            <form method="post" class="form-stack">
-                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
-                <input type="hidden" name="action" value="login">
-                <label>Username<input name="username" required autocomplete="username" value="<?= e((string) ($_POST['username'] ?? '')) ?>"></label>
-                <label>Password
-                    <span class="password-field">
-                        <input id="admin-password" type="password" name="password" required autocomplete="current-password">
-                        <button class="password-toggle" type="button" data-password-toggle aria-controls="admin-password" aria-pressed="false">Lihat</button>
-                    </span>
-                </label>
-                <button class="button button-primary button-full" type="submit">Masuk ke dashboard <span aria-hidden="true">→</span></button>
-            </form>
-        </section>
+        <div class="login-layout">
+            <aside class="login-visual" aria-hidden="true">
+                <div class="login-orbit login-orbit-one"></div>
+                <div class="login-orbit login-orbit-two"></div>
+                <div class="login-emblem"><span>W</span><i>✦</i></div>
+                <div class="login-float login-float-top"><span></span> SISTEM ONLINE</div>
+                <div class="login-float login-float-bottom">CONTROL CENTER <b>01</b></div>
+                <div class="login-visual-copy">
+                    <span class="eyebrow">WONG LOS STORE · ADMIN</span>
+                    <h2>Semua akun,<br><span>dalam kendali.</span></h2>
+                    <p>Kelola listing dan pantau penjualan tokomu dari satu tempat.</p>
+                </div>
+                <span class="login-visual-index">WLS / DASHBOARD</span>
+            </aside>
+            <section class="login-panel">
+                <div class="eyebrow">AREA ADMIN</div>
+                <h1>Selamat datang<br>kembali<span>.</span></h1>
+                <p>Masuk untuk mengelola listing akun game di <?= e(STORE_NAME) ?>.</p>
+                <?php if ($flash): ?><div class="notice notice-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div><?php endif; ?>
+                <?php if ($loginError): ?><div class="notice notice-error"><?= e($loginError) ?></div><?php endif; ?>
+                <form method="post" class="form-stack">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                    <input type="hidden" name="action" value="login">
+                    <label>Username<input name="username" required autocomplete="username" value="<?= e((string) ($_POST['username'] ?? '')) ?>"></label>
+                    <label>Password
+                        <span class="password-field">
+                            <input id="admin-password" type="password" name="password" required autocomplete="current-password">
+                            <button class="password-toggle" type="button" data-password-toggle aria-controls="admin-password" aria-pressed="false">Lihat</button>
+                        </span>
+                    </label>
+                    <button class="button button-primary button-full" type="submit">Masuk ke dashboard <span aria-hidden="true">→</span></button>
+                </form>
+                <div class="login-secure"><span>✓</span> Koneksi aman · Khusus admin</div>
+            </section>
+        </div>
     <?php else: ?>
         <?php
         $listings = $pdo->query(
@@ -261,7 +277,7 @@ require dirname(__DIR__, 3) . '/resources/views/header.php';
                     <label>Deskripsi<textarea name="description" rows="4" required placeholder="Jelaskan rank, item, dan detail akun lainnya..."></textarea></label>
                     <label>WhatsApp penjual <span class="label-hint">sertakan kode negara, mis. 628123456789</span><input type="tel" name="whatsapp" required minlength="8" maxlength="20" placeholder="628123456789"></label>
                     <label>Foto akun <span class="label-hint">Pilih 1–8 foto · JPG, PNG, atau WebP · maks. 5 MB per foto</span><input class="file-input" type="file" name="images[]" required multiple accept="image/jpeg,image/png,image/webp"></label>
-                    <button class="button button-primary button-full" type="submit">Terbitkan listing <span aria-hidden="true">↗</span></button>
+                    <button class="button button-primary button-full" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> Terbitkan listing</button>
                 </form>
             </section>
             <section class="admin-list-panel">
@@ -325,4 +341,4 @@ require dirname(__DIR__, 3) . '/resources/views/header.php';
         </section>
     <?php endif; ?>
 </main>
-<?php require dirname(__DIR__, 3) . '/resources/views/footer.php'; ?>
+<?php require dirname(__DIR__, 4) . '/resources/views/footer.php'; ?>

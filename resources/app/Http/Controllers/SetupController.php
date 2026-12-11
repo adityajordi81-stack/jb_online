@@ -1,21 +1,13 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../../../bootstrap/app.php';
+require __DIR__ . '/../../../../bootstrap/app.php';
 
 $setupError = null;
 $adminExists = false;
 $databaseReady = false;
 
 try {
-    $server = new PDO(
-        'mysql:host=' . DB_HOST . ';charset=utf8mb4',
-        DB_USER,
-        DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
-    $server->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-
     $pdo = db();
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS admins (
@@ -87,7 +79,7 @@ try {
     $adminExists = (int) $pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn() > 0;
     $databaseReady = true;
 } catch (PDOException $exception) {
-    $setupError = 'Koneksi database gagal. Pastikan MySQL aktif dan pengaturan DB_HOST, DB_USER, serta DB_PASS di config.php benar.';
+    $setupError = 'Koneksi database gagal. Pastikan database sudah dibuat di panel hosting dan DB_HOST, DB_NAME, DB_USER, serta DB_PASS di konfigurasi sudah benar.';
 }
 
 if (!$setupError && !$adminExists && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -112,7 +104,7 @@ if (!$setupError && !$adminExists && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'Pengaturan awal';
-require dirname(__DIR__, 3) . '/resources/views/header.php';
+require dirname(__DIR__, 4) . '/resources/views/header.php';
 ?>
 <main class="setup-wrap">
     <section class="setup-card">
@@ -152,4 +144,4 @@ require dirname(__DIR__, 3) . '/resources/views/header.php';
         <p class="setup-footnote">Jalankan Apache dan MySQL melalui XAMPP sebelum membuka halaman ini.</p>
     </section>
 </main>
-<?php require dirname(__DIR__, 3) . '/resources/views/footer.php'; ?>
+<?php require dirname(__DIR__, 4) . '/resources/views/footer.php'; ?>

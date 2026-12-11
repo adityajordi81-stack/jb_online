@@ -15,6 +15,21 @@ document.addEventListener('click', (event) => {
         return;
     }
 
+    const galleryButton = event.target.closest('[data-gallery-image]');
+    if (galleryButton) {
+        const image = document.getElementById('listing-modal-image');
+        const thumbnails = document.getElementById('listing-modal-thumbnails');
+        if (image instanceof HTMLImageElement && thumbnails && thumbnails.contains(galleryButton)) {
+            image.src = galleryButton.dataset.galleryImage || '';
+            image.alt = galleryButton.dataset.galleryAlt || 'Foto akun';
+            thumbnails.querySelectorAll('[data-gallery-image]').forEach((thumbnail) => {
+                thumbnail.classList.toggle('is-active', thumbnail === galleryButton);
+                thumbnail.setAttribute('aria-pressed', String(thumbnail === galleryButton));
+            });
+        }
+        return;
+    }
+
     if (!(event.target instanceof Element)) {
         return;
     }
@@ -32,10 +47,32 @@ document.addEventListener('click', (event) => {
         const description = document.getElementById('listing-modal-description');
         const price = document.getElementById('listing-modal-price');
         const whatsapp = document.getElementById('listing-modal-whatsapp');
+        const thumbnails = document.getElementById('listing-modal-thumbnails');
+        const galleryImages = JSON.parse(detailButton.dataset.images || '[]');
 
         if (image instanceof HTMLImageElement) {
-            image.src = detailButton.dataset.image || '';
+            image.src = galleryImages[0] || detailButton.dataset.image || '';
             image.alt = 'Gambar ' + (detailButton.dataset.title || 'akun');
+        }
+        if (thumbnails) {
+            thumbnails.replaceChildren();
+            thumbnails.hidden = galleryImages.length < 2;
+            galleryImages.forEach((source, index) => {
+                const thumbnail = document.createElement('button');
+                thumbnail.type = 'button';
+                thumbnail.className = 'listing-modal-thumbnail' + (index === 0 ? ' is-active' : '');
+                thumbnail.dataset.galleryImage = source;
+                thumbnail.dataset.galleryAlt = 'Gambar ' + (detailButton.dataset.title || 'akun');
+                thumbnail.setAttribute('aria-label', 'Lihat foto ' + (index + 1));
+                thumbnail.setAttribute('aria-pressed', String(index === 0));
+
+                const thumbnailImage = document.createElement('img');
+                thumbnailImage.src = source;
+                thumbnailImage.alt = '';
+                thumbnailImage.loading = 'lazy';
+                thumbnail.append(thumbnailImage);
+                thumbnails.append(thumbnail);
+            });
         }
         if (title) title.textContent = detailButton.dataset.title || '';
         if (game) game.textContent = detailButton.dataset.game || '';
